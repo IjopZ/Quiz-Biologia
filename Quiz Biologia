@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Sistema Nervoso</title>
+<style>
+body { font-family: Arial; text-align: center; background: #e3f2fd; }
+.container { margin-top: 40px; }
+button {
+  display: block; margin: 10px auto; padding: 10px;
+  width: 250px; border: none; background: #2196f3;
+  color: white; font-size: 16px; border-radius: 8px;
+}
+button:hover { background: #1976d2; }
+input { padding: 10px; font-size: 16px; }
+</style>
+</head>
+
+<body>
+
+<div class="container" id="inicio">
+  <h1>🧠 Quiz Sistema Nervoso</h1>
+  <input type="text" id="nome" placeholder="Seu nome"><br><br>
+
+  <h3>Escolha a dificuldade:</h3>
+  <button onclick="iniciar('facil')">Fácil</button>
+  <button onclick="iniciar('medio')">Médio</button>
+  <button onclick="iniciar('dificil')">Difícil</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;">
+  <h2 id="pergunta"></h2>
+  <div id="respostas"></div>
+  <h3 id="feedback"></h3>
+  <p id="explicacao"></p>
+</div>
+
+<div class="container" id="final" style="display:none;">
+  <h1>Resultado</h1>
+  <h2 id="pontuacao"></h2>
+  <button onclick="reiniciar()">Próximo</button>
+
+  <h3>🏆 Ranking</h3>
+  <ul id="ranking"></ul>
+</div>
+
+<audio id="somAcerto" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="somErro" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const banco = {
+facil: [
+{p:"Qual célula do sistema nervoso?",r:["Neurônio","Sangue","Osso"],c:0,e:"Neurônios transmitem impulsos."},
+{p:"Quem controla o corpo?",r:["Cérebro","Pulmão","Fígado"],c:0,e:"O cérebro comanda tudo."},
+{p:"O que protege o cérebro?",r:["Crânio","Pele","Músculo"],c:0,e:"O crânio protege o cérebro."}
+],
+medio: [
+{p:"O que é impulso nervoso?",r:["Sinal elétrico","Oxigênio","Sangue"],c:0,e:"É um sinal elétrico."},
+{p:"Qual parte controla equilíbrio?",r:["Cerebelo","Coração","Pulmão"],c:0,e:"Cerebelo cuida do equilíbrio."},
+{p:"O que são sinapses?",r:["Ligação entre neurônios","Órgãos","Células"],c:0,e:"São conexões neurais."}
+],
+dificil: [
+{p:"Qual sistema controla ações involuntárias?",r:["Autônomo","Digestório","Somático"],c:0,e:"Sistema autônomo controla funções automáticas."},
+{p:"Função da medula espinhal?",r:["Transmitir sinais","Digestionar","Respirar"],c:0,e:"Leva sinais ao cérebro."},
+{p:"Neurotransmissores fazem o que?",r:["Passam sinais","Produzem sangue","Respiram"],c:0,e:"Transmitem sinais químicos."}
+]
+};
+
+let perguntas=[], atual=0, pontos=0, jogador="", ranking=[], nivel="";
+
+function iniciar(dif){
+jogador=document.getElementById("nome").value;
+if(jogador==="") return alert("Digite um nome!");
+
+nivel=dif;
+perguntas=banco[dif];
+
+document.getElementById("inicio").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+atual=0; pontos=0;
+mostrarPergunta();
+}
+
+function mostrarPergunta(){
+document.getElementById("feedback").innerText="";
+document.getElementById("explicacao").innerText="";
+
+let p=perguntas[atual];
+document.getElementById("pergunta").innerText=p.p;
+
+let html="";
+p.r.forEach((res,i)=>{
+html+=`<button onclick="verificar(${i})">${res}</button>`;
+});
+document.getElementById("respostas").innerHTML=html;
+}
+
+function verificar(resp){
+let p=perguntas[atual];
+
+if(resp===p.c){
+pontos++;
+document.getElementById("feedback").innerText="✅ Acertou!";
+document.getElementById("somAcerto").play();
+}else{
+document.getElementById("feedback").innerText="❌ Errou!";
+document.getElementById("somErro").play();
+}
+
+document.getElementById("explicacao").innerText=p.e;
+atual++;
+
+setTimeout(()=>{
+if(atual<perguntas.length){
+mostrarPergunta();
+}else{
+finalizar();
+}
+},2000);
+}
+
+function finalizar(){
+document.getElementById("quiz").style.display="none";
+document.getElementById("final").style.display="block";
+
+document.getElementById("pontuacao").innerText=
+jogador+" ("+nivel+") fez "+pontos+"/"+perguntas.length;
+
+ranking.push({nome:jogador,pontos:pontos});
+ranking.sort((a,b)=>b.pontos-a.pontos);
+
+let lista="";
+ranking.forEach(r=>{
+lista+=`<li>${r.nome} - ${r.pontos}</li>`;
+});
+document.getElementById("ranking").innerHTML=lista;
+}
+
+function reiniciar(){
+document.getElementById("final").style.display="none";
+document.getElementById("inicio").style.display="block";
+document.getElementById("nome").value="";
+}
+</script>
+
+</body>
+</html>
